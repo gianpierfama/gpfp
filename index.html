@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Étiquettes DLC GICANO</title>
+<meta name="claude:search" content="Application mobile d'étiquettes DLC pour cuisine : on choisit le kiosque, le produit ouvert ou préparé, l'application calcule la date limite et génère une étiquette PDF au format rouleau 62 mm pour imprimante thermique. Ressemble à un étiqueteur HACCP de restauration, avec journal des étiquettes imprimées.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e9eeef);--mut:light-dark(#5b6168,#9aa6a9);--line:light-dark(#dfe3e4,#24302f);--t:#0b5d63;--t2:light-dark(#e6f1f1,#14302f);--card:light-dark(#f6f8f8,#121c1d);--warn:#b3261e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--t);color:#fff;padding:18px 16px 14px}
+header h1{font:700 30px/1.05 "Libre Caslon Text",Georgia,serif;margin:0 0 4px}
+header p{margin:0;font-size:14px;opacity:.85}
+main{max-width:1100px;margin:0 auto;padding:14px 16px 40px;display:grid;gap:18px}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start}#right{position:sticky;top:12px}}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button,.chips button{font:600 18px Inter,sans-serif;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button{min-height:64px}
+.seg button[aria-pressed=true]{background:var(--t);border-color:var(--t);color:#fff}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 0 8px}
+.chips button{min-height:52px;padding:4px 6px;font-size:14px;line-height:1.2}
+.step{font-size:13px;color:var(--mut);margin:12px 0 0}
+.chips button[aria-pressed=true]{background:var(--t2);border-color:var(--t);color:var(--ink)}
+input,select{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--t);outline-offset:2px}
+#list{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
+#list li button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;width:100%;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+#list li button:focus-visible{outline:3px solid var(--t)}
+#list li button[aria-pressed=true]{background:var(--t2)}
+#list b{font-weight:600}#list small{display:block;color:var(--mut);font-size:13px}
+.j{font-weight:800;color:var(--t);white-space:nowrap;align-self:center}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+label{font-size:13px;color:var(--mut);display:block;margin-bottom:3px}
+canvas{width:100%;height:auto;background:#fff;border-radius:6px;box-shadow:0 1px 6px #0003;display:block}
+#big{font-size:15px;margin:10px 0 0}
+#big strong{font-size:24px;display:block;line-height:1.15}
+.go{width:100%;min-height:56px;margin-top:12px;border:0;border-radius:12px;background:var(--t);color:#fff;font:800 18px Inter,sans-serif;cursor:pointer}
+.go:disabled{opacity:.45}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.warn{color:var(--warn);font-weight:600}
+#img{display:none;margin-top:10px}#img img{width:100%;background:#fff;border-radius:6px}
+details{margin-top:4px}summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+#log{list-style:none;padding:0;margin:6px 0 0;font-size:14px}
+#log li{padding:7px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#log span{color:var(--mut)}
+#free{display:none}
+h2{font-size:16px;margin:0 0 6px}
+@media(prefers-reduced-motion:no-preference){.go{transition:opacity .2s}}
+#pr{display:none}
+@media print{body>*:not(#pr){display:none!important}#pr{display:block}#pr img{display:block;page-break-after:always;break-after:page}#pr img:last-child{page-break-after:auto;break-after:auto}}
+</style>
+<style id="pg"></style>
+</head>
+<body>
+<header>
+<h1>Étiquettes DLC</h1>
+<p>Choisir le kiosque, le produit, imprimer. Si la DLC du fabricant est plus courte, c'est elle qui compte.</p>
+</header>
+<main>
+<section id="left">
+<p class="step" style="margin-top:0">1. Kiosque</p>
+<div class="seg" role="group" aria-label="Kiosque">
+<button id="k-bcf" aria-pressed="true">BCF</button>
+<button id="k-sp" aria-pressed="false">Sapori di Pasta</button>
+</div>
+<p class="step">2. État du produit</p>
+<div class="chips" id="cats" role="group" aria-label="Catégorie"></div>
+<p class="step">3. Produit</p>
+<input id="q" type="search" placeholder="Rechercher dans tout le kiosque…" autocomplete="off">
+<ul id="list"></ul>
+</section>
+
+<section id="right">
+<div class="panel">
+<h2 id="pname">Choisir un produit</h2>
+<div id="free">
+<label for="fn">Nom du produit</label><input id="fn" placeholder="Ex. sauce poivre maison">
+<div class="row"><div><label for="fd">DLC (jours)</label><input id="fd" type="number" min="0" max="365" value="3" inputmode="numeric"></div>
+<div><label for="ft">Conservation</label><input id="ft" value="0 à +4 °C"></div></div>
+</div>
+<canvas id="cv" width="744" height="540" aria-label="Aperçu de l'étiquette"></canvas>
+<p id="big"></p>
+<div class="row">
+<div><label for="ini">Initiales</label><input id="ini" maxlength="4" placeholder="GP" autocapitalize="characters"></div>
+<div><label for="qty">Nombre</label><input id="qty" type="number" min="1" max="20" value="1" inputmode="numeric"></div>
+</div>
+<div class="row">
+<div><label for="man">Autre DLC (optionnel)</label><input id="man" type="date"></div>
+<div><label for="fmt">Taille</label><select id="fmt">
+<option value="62x30">Petite (62×30 mm)</option>
+<option value="62x45">Moyenne (62×45 mm)</option>
+<option value="62x60">Grande (62×60 mm)</option>
+</select></div>
+</div>
+<button class="go" id="print" disabled>Imprimer l'étiquette</button>
+<p class="note" id="msg">Imprimer → choisir la QL-820NWB → Imprimer.</p>
+
+</div>
+<details class="panel" id="logbox">
+<summary>Journal (ce téléphone)</summary>
+<ul id="log"><li><span>Chargement…</span></li></ul>
+</details>
+</section>
+</main>
+<div id="pr"></div>
+
+<script>
+{
+// [nom, jours (nombre) | "m6" (mois) | null (DLC fabricant / étiquette), conservation, remarque]
+const O="Ouvert",D="Décongelé / surgelé",P="Préparé";
+const DATA={
+bcf:{name:"BCF",cats:{
+[O]:[["Steak haché frais Herrscher (barquette)",1,"0 à +2 °C","Bac filmé"],["Bacon / poitrine fumée tranchée",3,"+4 °C","Film au contact"],["Lardons allumettes fumés Metro Chef",2,"+4 °C",""],["Pulled pork sous vide (entamé)",3,"+4 °C",""],["Sauce cheddar Comtoise (poche entamée)",5,"+2 à +6 °C",""],["Mayonnaise seau Saveurs & Sauces",21,"0 à +4 °C",""],["Ketchup Metro Chef 5 kg",15,"0 à +4 °C",""],["Sauce barbecue Metro Chef",30,"0 à +4 °C",""],["Sauce sriracha Metro Chef",60,"Frigo",""],["Sauce soja sucrée Metro Chef",30,"0 à +4 °C",""],["Sauce chili doux Go-Tan",90,"Ambiante",""],["Guacamole Metro Chef (entamé)",2,"0 à +4 °C","Film au contact"],["Cornichons rondelles (entamés)",30,"Frigo","Maximum de jus"],["Fromage à tartiner Metro (entamé)",3,"0 à +4 °C",""],["Pains burger brioche (sachet entamé)",2,"Sec, fermé",""],["Oignons frits (sachet entamé)",null,"Sec, fermé","Selon étiquette"]],
+[D]:[["Filets de poulet panés décongelés",1,"0 à +4 °C","Jamais recongeler"],["Steak végétal Redefine Meat décongelé",2,"+4 °C","Jamais recongeler"],["Moelleux chocolat décongelé",2,"+4 °C","Jamais recongeler"],["Tenders / wings (sachet entamé)",null,"−18 °C","Refermé"],["Mozzarella sticks / onion rings (entamé)",null,"−18 °C","Refermé"],["Frites surgelées (sachet entamé)",null,"−18 °C","Refermé"],["Glace vanille (bac entamé)",null,"−18 °C",""]],
+[P]:[["Sauce cheddar en bain-marie",0,"+63 °C min",""],["Sauce maison / sauce blanche",3,"+4 °C",""],["Pulled pork réchauffé",0,"+63 °C min","Ne pas réchauffer 2 fois"],["Salade iceberg / roquette coupée",1,"+4 °C","Papier absorbant"],["Tomates tranchées",1,"+4 °C",""],["Oignons émincés frais",2,"+4 °C",""],["Citrons coupés",2,"+4 °C",""],["Herbes (ciboulette, coriandre)",2,"+4 °C",""],["Herbes ciselées",1,"+4 °C",""],["Macaronis cuits",2,"+4 °C","Refroidis rapidement"],["Mac & cheese / Mac & Chick'n",1,"+4 °C","Réchauffé : J0"],["Cookies cuits",2,"Boîte fermée",""]]}},
+sp:{name:"SAPORI DI PASTA",cats:{
+[O]:[["Carpaccio de bœuf (portion)",0,"0 à +2 °C","Servir dès ouverture"],["Tartare de bœuf (portion)",0,"0 à +2 °C","Servir dès ouverture"],["Jambon serrano El Ermitaño (entamé)",2,"0 à +7 °C",""],["Jambon de Parme (entamé)",3,"+4 °C","Film au contact"],["Mortadelle pistache (entamée)",3,"+4 °C","Film au contact"],["Spianata piccante (entamée)",10,"0 à +7 °C",""],["Guanciale (entamé)",3,"+4 °C","Film au contact"],["Lardons allumettes fumés Metro Chef",2,"+4 °C",""],["Poulet cuit (filets grillés / rôti)",1,"0 à +4 °C","24 h après ouverture"],["Burrata ouverte",0,"0 à +5 °C",""],["Stracciatella (pot entamé)",2,"+4 °C",""],["Mozzarella di bufala (entamée)",2,"+4 °C","Dans son liquide"],["Mozzarella-emmental râpé (entamé)",2,"+2 à +6 °C",""],["Grana Padano copeaux",5,"+2 à +8 °C",""],["Grana Padano râpé",3,"+2 à +6 °C",""],["Comté / fromage Plancha (entamé)",3,"+2 à +8 °C","Film au contact"],["Gorgonzola (entamé)",3,"0 à +4 °C","Film au contact"],["Crème liquide UHT 30 % (entamée)",2,"+2 à +6 °C",""],["Sauce tomate / napolitaine (ouverte)",3,"+4 °C","Transférer dans un bac"],["Sauce pizza Cirio (ouverte)",3,"+4 °C","Transférer dans un bac"],["Sauce bolognaise (ouverte)",3,"+4 °C",""],["Pesto genovese Metro Chef (entamé)",5,"0 à +4 °C",""],["Pesto rosso Metro (entamé)",5,"0 à +4 °C",""],["Sauce truffe champignons (entamée)",7,"+4 °C",""],["Sauce Caesar (seau entamé)",30,"0 à +4 °C",""],["Vinaigre balsamique de Modène (ouvert)","m6","0 à +4 °C","Au frigo"],["Gnocchis Metro Chef (entamés)",3,"0 à +4 °C",""],["Lasagne (barquette entamée)",3,"+4 °C",""],["Mesclun / roquette / romaine (entamés)",2,"+4 °C",""],["Cornichons / câpres (entamés)",30,"+4 °C","Bac fermé, dans le jus"],["Olives (entamées)",30,"+4 °C","Dans leur jus"],["Fruits à coque, pistaches (entamés)",30,"Sec, fermé",""],["Focaccia Metro Chef (sachet entamé)",2,"0 à +4 °C",""]],
+[D]:[["Poulet pané Milanese décongelé",1,"0 à +4 °C","Jamais recongeler"],["Champignons décongelés",1,"+4 °C","Jamais recongeler"],["Poulet pané Milanese (sachet entamé)",null,"−18 °C","Refermé"],["Glaces et sorbets (bac entamé)",null,"−18 °C",""]],
+[P]:[["Pâtes précuites",2,"+4 °C","Huilées, filmées"],["Sauce Alfredo / crème préparée",2,"+4 °C",""],["Sauce bolognaise réchauffée",0,"+63 °C min",""],["Lasagne (portions)",3,"+4 °C",""],["Lasagne réchauffée",0,"+63 °C min","Une seule fois"],["Salade coupée ou assaisonnée",0,"+4 °C",""],["Tomates cerises lavées",2,"+4 °C",""],["Tomates cerises coupées",1,"+4 °C",""],["Basilic, persil",2,"+4 °C",""],["Basilic, persil ciselés",1,"+4 °C",""],["Focaccia garnie",0,"0 à +4 °C",""],["Tiramisu / panna cotta maison",2,"+4 °C",""]]}}
+};
+const $=i=>document.getElementById(i);
+const st={k:"bcf",cat:null,p:null};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const jl=d=>d===null?"Fabricant":d==="m6"?"6 mois":d===0?"J0":"J+"+d;
+const p2=n=>String(n).padStart(2,"0");
+const fd=d=>p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear();
+const DAYS=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+$("ini").value=store.get("ini")||"";
+$("fmt").value=store.get("fmt")||"62x30";if(!$("fmt").value)$("fmt").value="62x30";
+
+function cur(){
+ if(!st.p)return null;
+ if(st.p==="free")return [$("fn").value.trim()||"Produit",Math.max(0,parseInt($("fd").value)||0),$("ft").value.trim(),""];
+ return st.p;
+}
+function dlc(p,now){
+ const m=$("man").value;
+ if(m){const [y,mo,d]=m.split("-").map(Number);return new Date(y,mo-1,d)}
+ if(p[1]===null)return null;
+ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ if(p[1]==="m6")d.setMonth(d.getMonth()+6);else d.setDate(d.getDate()+p[1]);
+ return d;
+}
+function renderCats(){
+ const cats=Object.keys(DATA[st.k].cats);
+ if(!cats.includes(st.cat))st.cat=cats[0];
+ $("cats").innerHTML=[...cats.map(c=>[c,c]),["free","+ Autre"]].map(([v,t])=>`<button data-c="${esc(v)}" aria-pressed="${v===st.cat}">${esc(t)}</button>`).join("");
+}
+function renderList(){
+ const q=$("q").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const cats=DATA[st.k].cats;let rows=[];
+ for(const c in cats)if(q||st.cat===c)cats[c].forEach((p,i)=>rows.push([c,i,p]));
+ if(q)rows=rows.filter(r=>r[2][0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").includes(q));
+ $("list").innerHTML=rows.map(([c,i,p])=>`<li><button data-c="${esc(c)}" data-i="${i}" aria-pressed="${st.p===p}"><span><b>${esc(p[0])}</b><small>${esc(p[2])}${p[3]?" · "+esc(p[3]):""}</small></span><span class="j">${jl(p[1])}</span></button></li>`).join("")||`<li class="note" style="padding:12px 0">Aucun produit. Utiliser « + Autre produit ».</li>`;
+}
+function size(){const [w,h]=$("fmt").value.split("x").map(Number);return{w,h}}
+function wrap(ctx,t,max){const ws=t.split(" ");const ls=[];let l="";for(const w of ws){const s=l?l+" "+w:w;if(ctx.measureText(s).width>max&&l){ls.push(l);l=w}else l=s}if(l)ls.push(l);return ls}
+function draw(){
+ const p=cur(),now=new Date(),{w,h}=size(),S=12,cv=$("cv"),ctx=cv.getContext("2d");
+ cv.width=w*S;cv.height=h*S;
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle="#000";ctx.textBaseline="top";
+ const F="Inter, Arial, sans-serif",pad=2.2*S,mw=cv.width-2*pad,k=Math.min(1,h/45);
+ if(!p){ctx.font=`600 ${4*S*k}px ${F}`;ctx.fillText("Choisir un produit",pad,pad);$("big").textContent="";$("print").disabled=true;return null}
+ const d=dlc(p,now),ini=($("ini").value||"").toUpperCase();
+ let y=pad;
+ ctx.font=`800 ${3*S}px ${F}`;ctx.fillText(DATA[st.k].name,pad,y);
+ if(ini){ctx.textAlign="right";ctx.fillText(ini,cv.width-pad,y);ctx.textAlign="left"}
+ y+=3.8*S;
+ const maxL=h<35?1:h<55?2:3;let fs=(h<35?4.6:6)*S;let ls;
+ do{ctx.font=`800 ${fs}px ${F}`;ls=wrap(ctx,p[0],mw);fs-=0.3*S}while(ls.length>maxL&&fs>2.6*S);
+ if(ls.length>maxL)ls=ls.slice(0,maxL);
+ fs+=0.3*S;for(const l of ls){ctx.fillText(l,pad,y);y+=fs*1.08}
+ y+=0.6*S;
+ ctx.font=`400 ${3*S}px ${F}`;
+ ctx.fillText(({[O]:"Ouvert le ",[D]:"Sorti / décongelé le ",[P]:"Préparé le "}[st.p==="free"?"":st.pc]||"Fait le ")+fd(now)+" "+p2(now.getHours())+"h"+p2(now.getMinutes()),pad,y);
+ y+=3.4*S;
+ const foot=3.2*S;let bh=(h<35?6.2:h<55?8.5:10)*S;
+ let by=cv.height-pad-foot-bh-0.6*S;
+ if(by<y+0.8*S){bh=Math.max(4.6*S,bh-(y+0.8*S-by));by=Math.max(y+0.8*S,by)}
+ ctx.fillRect(pad*0.6,by,cv.width-pad*1.2,bh);
+ ctx.fillStyle="#fff";ctx.textBaseline="middle";
+ const dt=d?"DLC  "+DAYS[d.getDay()]+" "+fd(d):"DLC : VOIR FABRICANT";
+ let bf=bh*0.62;ctx.font=`800 ${bf}px ${F}`;while(ctx.measureText(dt).width>mw&&bf>8){bf-=2;ctx.font=`800 ${bf}px ${F}`}
+ ctx.fillText(dt,pad,by+bh/2);
+ ctx.fillStyle="#000";ctx.textBaseline="top";
+ ctx.font=`600 ${2.9*S}px ${F}`;
+ ctx.fillText(("Conserver : "+p[2]+(p[3]&&h>=45?" · "+p[3]:"")).slice(0,60),pad,cv.height-pad-foot+0.4*S);
+ $("big").innerHTML=d?`À jeter le <strong>${DAYS[d.getDay()]} ${fd(d)}</strong> fin de service`:`<strong>DLC du fabricant</strong><span class="warn">Reporter la date du fabricant dans « Autre DLC ».</span>`;
+ $("print").disabled=false;
+ return{p,d,now,ini};
+}
+function select(p){
+ st.p=p;$("free").style.display=p==="free"?"block":"none";
+ $("pname").textContent=p==="free"?"Autre produit":p[0];
+ $("man").value="";
+ renderList();draw();
+ if(innerWidth<860)$("right").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+}
+function kiosk(k){st.k=k;st.p=null;$("k-bcf").setAttribute("aria-pressed",k==="bcf");$("k-sp").setAttribute("aria-pressed",k==="sp");store.set("k",k);renderCats();renderList();select(null);$("pname").textContent="Choisir un produit"}
+$("k-bcf").onclick=()=>kiosk("bcf");$("k-sp").onclick=()=>kiosk("sp");
+$("cats").onclick=e=>{const b=e.target.closest("button");if(!b)return;const c=b.dataset.c;if(c==="free"){select("free");return}st.cat=c;renderCats();renderList()};
+$("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.pc=b.dataset.c;select(DATA[st.k].cats[b.dataset.c][+b.dataset.i])};
+$("q").oninput=renderList;
+for(const i of["fn","fd","ft","man"])$(i).oninput=draw;
+$("ini").oninput=()=>{store.set("ini",$("ini").value.toUpperCase());draw()};
+$("fmt").onchange=()=>{store.set("fmt",$("fmt").value);draw()};
+
+function logGet(){try{return JSON.parse(localStorage.getItem("log")||"[]")}catch(e){return[]}}
+function logShow(){const L=logGet();$("log").innerHTML=L.length?L.map(x=>{const d=new Date(x.ts);return`<li><div>${esc(x.p)}<br><span>${esc(x.k)} · ${esc(x.ini)} · ${esc(fd(d))} ${p2(d.getHours())}h${p2(d.getMinutes())}${x.n>1?" · ×"+esc(x.n):""}</span></div><b>${esc(x.dlc)}</b></li>`}).join(""):"<li><span>Aucune étiquette sur ce téléphone.</span></li>"}
+logShow();
+$("print").onclick=()=>{
+ const r=draw();if(!r)return;
+ if(!r.ini){$("msg").innerHTML='<span class="warn">Mettre les initiales avant d\'imprimer.</span>';$("ini").focus();return}
+ const {w,h}=size(),n=Math.min(20,Math.max(1,parseInt($("qty").value)||1));
+ const png=$("cv").toDataURL("image/png");
+ $("pg").textContent=`@page{size:${w}mm ${h}mm;margin:0}`;
+ $("pr").innerHTML=Array.from({length:n},()=>`<img src="${png}" style="width:${w}mm;height:${h}mm">`).join("");
+ const L=logGet();L.unshift({ts:Date.now(),k:DATA[st.k].name,p:r.p[0],dlc:r.d?fd(r.d):"Fabricant",ini:r.ini,n});try{localStorage.setItem("log",JSON.stringify(L.slice(0,60)))}catch(e){}
+ logShow();
+ setTimeout(()=>window.print(),150);
+};
+const sk=store.get("k");if(sk==="sp")kiosk("sp");else{renderCats();renderList();draw()}
+if(document.fonts)document.fonts.ready.then(draw);
+}
+</script>
+
+</body>
+</html>
