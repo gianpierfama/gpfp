@@ -223,8 +223,11 @@ function prep(){
  $("pr").innerHTML=Array.from({length:n},()=>`<img src="${png}" style="width:${h}mm;height:${w}mm">`).join("");
 }
 $("qty").oninput=draw;
+const SA=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+if(SA)$("msg").innerHTML='<span class="warn">Ouvert comme app web : l\'impression ne marche pas. Ouvrir le lien dans Safari (icône sans « app web »).</span>';
 $("print").onclick=()=>{
  const r=draw();if(!r)return;
+ if(SA){$("msg").innerHTML='<span class="warn">L\'iPhone bloque l\'impression en mode app web. Ouvrir gianpierfama.github.io/gpfp dans Safari.</span>';return}
  if(!r.ini){$("msg").innerHTML='<span class="warn">Mettre les initiales avant d\'imprimer.</span>';$("ini").focus();return}
  $("msg").textContent="Format de papier : le même que le rouleau (29 x 90 mm).";
  const n=Math.min(20,Math.max(1,parseInt($("qty").value)||1));
