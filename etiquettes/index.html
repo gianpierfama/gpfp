@@ -193,6 +193,7 @@ function draw(){
  ctx.fillText(("Conserver : "+p[2]+(p[3]&&h>=45?" · "+p[3]:"")).slice(0,60),pad,cv.height-pad-foot+0.4*S);
  $("big").innerHTML=d?`À jeter le <strong>${DAYS[d.getDay()]} ${fd(d)}</strong> fin de service`:`<strong>DLC du fabricant</strong><span class="warn">Reporter la date du fabricant dans « Autre DLC ».</span>`;
  $("print").disabled=false;
+ prep();
  return{p,d,now,ini};
 }
 function select(p){
@@ -214,16 +215,21 @@ $("fmt").onchange=()=>{store.set("fmt",$("fmt").value);draw()};
 function logGet(){try{return JSON.parse(localStorage.getItem("log")||"[]")}catch(e){return[]}}
 function logShow(){const L=logGet();$("log").innerHTML=L.length?L.map(x=>{const d=new Date(x.ts);return`<li><div>${esc(x.p)}<br><span>${esc(x.k)} · ${esc(x.ini)} · ${esc(fd(d))} ${p2(d.getHours())}h${p2(d.getMinutes())}${x.n>1?" · ×"+esc(x.n):""}</span></div><b>${esc(x.dlc)}</b></li>`}).join(""):"<li><span>Aucune étiquette sur ce téléphone.</span></li>"}
 logShow();
-$("print").onclick=()=>{
- const r=draw();if(!r)return;
- if(!r.ini){$("msg").innerHTML='<span class="warn">Mettre les initiales avant d\'imprimer.</span>';$("ini").focus();return}
+function prep(){
  const {w,h}=size(),n=Math.min(20,Math.max(1,parseInt($("qty").value)||1));
  const png=$("cv").toDataURL("image/png");
  $("pg").textContent=`@page{size:${w}mm ${h}mm;margin:0}`;
  $("pr").innerHTML=Array.from({length:n},()=>`<img src="${png}" style="width:${w}mm;height:${h}mm">`).join("");
+}
+$("qty").oninput=draw;
+$("print").onclick=()=>{
+ const r=draw();if(!r)return;
+ if(!r.ini){$("msg").innerHTML='<span class="warn">Mettre les initiales avant d\'imprimer.</span>';$("ini").focus();return}
+ $("msg").textContent="Imprimer → choisir la QL-820NWB → Imprimer.";
+ const n=Math.min(20,Math.max(1,parseInt($("qty").value)||1));
+ window.print();
  const L=logGet();L.unshift({ts:Date.now(),k:DATA[st.k].name,p:r.p[0],dlc:r.d?fd(r.d):"Fabricant",ini:r.ini,n});try{localStorage.setItem("log",JSON.stringify(L.slice(0,60)))}catch(e){}
  logShow();
- setTimeout(()=>window.print(),150);
 };
 const sk=store.get("k");if(sk==="sp")kiosk("sp");else{renderCats();renderList();draw()}
 if(document.fonts)document.fonts.ready.then(draw);
